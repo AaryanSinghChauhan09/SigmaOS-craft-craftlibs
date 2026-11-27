@@ -1,0 +1,5 @@
+[component]
+name = "SigmaOS-craft-craftlibs"
+version = "0.1.0"
+category = "craft"
+description = "Craft shared media and geometry libraries for SigmaOS"
