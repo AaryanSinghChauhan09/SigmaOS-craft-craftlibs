@@ -11,3 +11,13 @@ sigmaos-craft-craftlibs --help
 
 ## License
 GPL-3.0-or-later
+
+## See Also
+
+Related SigmaOS **craft** repositories:
+
+- [SigmaOS-craft-3d](../SigmaOS-craft-3d/README.md) — Craft 3D modeling and scene studio for SigmaOS
+- [SigmaOS-craft-ani](../SigmaOS-craft-ani/README.md) — Craft 2D/3D animation studio for SigmaOS
+- [SigmaOS-craft-art](../SigmaOS-craft-art/README.md) — Craft digital painting and illustration studio for SigmaOS
+- [SigmaOS-craft-cad](../SigmaOS-craft-cad/README.md) — Craft CAD drafting and engineering studio for SigmaOS
+- [SigmaOS-craft-deck](../SigmaOS-craft-deck/README.md) — Craft presentation deck builder for SigmaOS
