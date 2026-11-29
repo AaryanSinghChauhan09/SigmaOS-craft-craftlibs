@@ -6,8 +6,19 @@ Part of [SigmaOS](https://github.com/AaryanSinghChauhan09/Sigma).
 
 ## Usage
 ```bash
-sigmaos-craft-craftlibs --help
+sigmaos-craft-craftlibs list        # registered craft components
+sigmaos-craft-craftlibs status      # registry status
+sigmaos-craft-craftlibs info ID     # component details
 ```
+
+## Commands
+
+| Command | Description |
+|---|---|
+| `list` | List registered craft components |
+| `status` | Show registry status |
+| `info <id>` | Show details for one component |
+
 
 ## License
 GPL-3.0-or-later
