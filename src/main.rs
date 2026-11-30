@@ -28,7 +28,10 @@ const ENTRIES: &[(&str, &str, &[&str])] = &[
 ];
 
 #[derive(Parser)]
-#[command(name = "sigmaos-craft-craftlibs", about = "Craft shared media and geometry libraries for SigmaOS")]
+#[command(
+    name = "sigmaos-craft-craftlibs",
+    about = "Craft shared media and geometry libraries for SigmaOS"
+)]
 struct Cli {
     #[command(subcommand)]
     cmd: Commands,
