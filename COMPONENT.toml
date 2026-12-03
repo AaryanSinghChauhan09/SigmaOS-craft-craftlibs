@@ -3,3 +3,9 @@ name = "SigmaOS-craft-craftlibs"
 version = "0.1.0"
 category = "craft"
 description = "Craft shared media and geometry libraries for SigmaOS"
+
+[consolidation]
+status = "consolidated"
+into = "SigmaOS-craft-core"
+date = "2026-12-04"
+note = "Template scaffold merged into SigmaOS-craft-core per CONSOLIDATION.toml; repo archived (reversible via unarchive)."
