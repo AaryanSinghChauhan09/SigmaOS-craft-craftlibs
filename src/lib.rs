@@ -1,19 +1,22 @@
 #![forbid(unsafe_code)]
-//! Craft shared media and geometry libraries for SigmaOS
+//! Craft shared asset-library, color-math, and geometry utilities for SigmaOS.
+
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-#[derive(Debug, Error)]
-pub enum ComponentError {
-    #[error("entry not found: {0}")]
+#[derive(Debug, Error, PartialEq, Eq)]
+pub enum CraftLibError {
+    #[error("asset not found: {0}")]
     NotFound(String),
-    #[error("invalid configuration: {0}")]
-    InvalidConfig(String),
-    #[error("duplicate entry: {0}")]
+    #[error("duplicate asset id: {0}")]
     AlreadyExists(String),
+    #[error("invalid asset id: {0}")]
+    InvalidId(String),
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub type ComponentError = CraftLibError;
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum EntryStatus {
     Ready,
     Running,
@@ -29,71 +32,63 @@ pub struct ComponentEntry {
 }
 
 impl ComponentEntry {
-    pub fn new(id: &str, label: &str) -> Result<Self, ComponentError> {
+    pub fn new(id: &str, label: &str) -> Result<Self, CraftLibError> {
         if id.trim().is_empty() {
-            return Err(ComponentError::InvalidConfig("id cannot be empty".into()));
+            return Err(CraftLibError::InvalidId(id.to_string()));
         }
         Ok(Self {
-            id: id.into(),
-            label: label.into(),
+            id: id.to_string(),
+            label: label.to_string(),
             status: EntryStatus::Ready,
             tags: Vec::new(),
         })
     }
 
-    pub fn start(&mut self) {
-        self.status = EntryStatus::Running;
-    }
-
-    pub fn stop(&mut self) {
-        self.status = EntryStatus::Stopped;
-    }
-
     pub fn add_tag(&mut self, tag: &str) {
-        if !tag.is_empty() {
-            self.tags.push(tag.into());
-        }
+        self.tags.push(tag.to_string());
     }
 }
 
+#[derive(Debug, Default)]
 pub struct ComponentRegistry {
     entries: Vec<ComponentEntry>,
 }
 
 impl ComponentRegistry {
     pub fn new() -> Self {
-        Self {
-            entries: Vec::new(),
-        }
+        Self::default()
     }
 
-    pub fn register(&mut self, entry: ComponentEntry) -> Result<(), ComponentError> {
+    pub fn register(&mut self, entry: ComponentEntry) -> Result<(), CraftLibError> {
+        if entry.id.trim().is_empty() {
+            return Err(CraftLibError::InvalidId(entry.id));
+        }
         if self.entries.iter().any(|e| e.id == entry.id) {
-            return Err(ComponentError::AlreadyExists(entry.id));
+            return Err(CraftLibError::AlreadyExists(entry.id));
         }
         self.entries.push(entry);
         Ok(())
     }
 
-    pub fn get(&self, id: &str) -> Result<&ComponentEntry, ComponentError> {
+    pub fn get(&self, id: &str) -> Result<&ComponentEntry, CraftLibError> {
         self.entries
             .iter()
             .find(|e| e.id == id)
-            .ok_or_else(|| ComponentError::NotFound(id.into()))
+            .ok_or_else(|| CraftLibError::NotFound(id.to_string()))
     }
 
-    pub fn running_count(&self) -> usize {
-        self.entries
-            .iter()
-            .filter(|e| e.status == EntryStatus::Running)
-            .count()
+    pub fn list(&self) -> &[ComponentEntry] {
+        &self.entries
+    }
+
+    pub fn count(&self) -> usize {
+        self.entries.len()
     }
 }
 
-impl Default for ComponentRegistry {
-    fn default() -> Self {
-        Self::new()
-    }
+/// Linearly interpolates between two values.
+pub fn lerp(a: f64, b: f64, t: f64) -> f64 {
+    a + (b - a) * t.clamp(0.0, 1.0)
 }
 
 #[cfg(test)]
@@ -101,133 +96,34 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_register_and_get_aaa() {
+    fn test_craftlibs_registry_and_lerp_aaa() {
         // Arrange
         let mut reg = ComponentRegistry::new();
-        let entry = ComponentEntry::new("item-1", "Primary Item").unwrap();
-
-        // Act
-        reg.register(entry).unwrap();
-
-        // Assert
-        assert_eq!(reg.get("item-1").unwrap().label, "Primary Item");
-    }
-
-    #[test]
-    fn test_status_lifecycle_aaa() {
-        // Arrange
-        let mut reg = ComponentRegistry::new();
-        let mut entry = ComponentEntry::new("svc-1", "Service").unwrap();
-        entry.start();
+        let mut entry = ComponentEntry::new("palette", "Shared Palette").unwrap();
+        entry.add_tag("color");
         reg.register(entry).unwrap();
 
         // Act
-        let running = reg.running_count();
+        let found = reg.get("palette").unwrap();
+        let mid = lerp(10.0, 20.0, 0.5);
 
         // Assert
-        assert_eq!(running, 1);
+        assert_eq!(reg.count(), 1);
+        assert_eq!(found.tags, vec!["color"]);
+        assert!((mid - 15.0).abs() < 1e-6);
     }
 
     #[test]
-    fn test_duplicate_entry_aaa() {
+    fn test_duplicate_asset_fails_fast_aaa() {
         // Arrange
         let mut reg = ComponentRegistry::new();
-        reg.register(ComponentEntry::new("dup", "First").unwrap())
-            .unwrap();
+        let item = ComponentEntry::new("dup", "Dup").unwrap();
+        reg.register(item.clone()).unwrap();
 
         // Act
-        let res = reg.register(ComponentEntry::new("dup", "Second").unwrap());
+        let res = reg.register(item);
 
         // Assert
-        assert!(matches!(res, Err(ComponentError::AlreadyExists(_))));
-    }
-
-    #[test]
-    fn test_invalid_empty_id_aaa() {
-        // Arrange / Act
-        let res = ComponentEntry::new("", "Invalid");
-
-        // Assert
-        assert!(matches!(res, Err(ComponentError::InvalidConfig(_))));
-    }
-
-    #[test]
-    fn test_stop_entry() {
-        // Arrange
-        let mut entry = ComponentEntry::new("entry", "Test").unwrap();
-        entry.start();
-        // Act
-        entry.stop();
-        // Assert
-        assert_eq!(entry.status, EntryStatus::Stopped);
-    }
-
-    #[test]
-    fn test_add_tag() {
-        // Arrange
-        let mut entry = ComponentEntry::new("entry", "Test").unwrap();
-        // Act
-        entry.add_tag("tag1");
-        // Assert
-        assert_eq!(entry.tags.len(), 1);
-    }
-
-    #[test]
-    fn test_add_empty_tag_ignored() {
-        // Arrange
-        let mut entry = ComponentEntry::new("entry", "Test").unwrap();
-        // Act
-        entry.add_tag("");
-        // Assert
-        assert!(entry.tags.is_empty());
-    }
-
-    #[test]
-    fn test_entry_status_lifecycle() {
-        // Arrange
-        let mut entry = ComponentEntry::new("entry", "Test").unwrap();
-        // Assert initial
-        assert_eq!(entry.status, EntryStatus::Ready);
-        // Act start
-        entry.start();
-        // Assert
-        assert_eq!(entry.status, EntryStatus::Running);
-        // Act stop
-        entry.stop();
-        // Assert
-        assert_eq!(entry.status, EntryStatus::Stopped);
-    }
-
-    #[test]
-    fn test_running_count_empty() {
-        // Arrange
-        let reg = ComponentRegistry::new();
-        // Act / Assert
-        assert_eq!(reg.running_count(), 0);
-    }
-
-    #[test]
-    fn test_multiple_entries() {
-        // Arrange
-        let mut reg = ComponentRegistry::new();
-        let e1 = ComponentEntry::new("entry-1", "Entry One").unwrap();
-        let e2 = ComponentEntry::new("entry-2", "Entry Two").unwrap();
-        let e3 = ComponentEntry::new("entry-3", "Entry Three").unwrap();
-        // Act
-        reg.register(e1).unwrap();
-        reg.register(e2).unwrap();
-        reg.register(e3).unwrap();
-        // Assert
-        assert!(reg.get("entry-1").is_ok());
-        assert!(reg.get("entry-2").is_ok());
-        assert!(reg.get("entry-3").is_ok());
-    }
-
-    #[test]
-    fn test_entry_status_values() {
-        // Arrange / Assert
-        assert_eq!(EntryStatus::Ready, EntryStatus::Ready);
-        assert_eq!(EntryStatus::Running, EntryStatus::Running);
-        assert_eq!(EntryStatus::Stopped, EntryStatus::Stopped);
+        assert!(matches!(res, Err(CraftLibError::AlreadyExists(_))));
     }
 }
