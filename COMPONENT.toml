@@ -5,7 +5,7 @@ category = "craft"
 description = "Craft shared media and geometry libraries for SigmaOS"
 
 [consolidation]
-status = "consolidated"
+status = "suite-constituent"
 into = "SigmaOS-craft-core"
 date = "2026-12-04"
-note = "Template scaffold merged into SigmaOS-craft-core per CONSOLIDATION.toml; repo archived (reversible via unarchive)."
+note = "Craft suite constituent: shared asset library, color math, and geometry utilities live in this repo; SigmaOS-craft-core provides the shared project manifest/format-plugin registry. Not archived."

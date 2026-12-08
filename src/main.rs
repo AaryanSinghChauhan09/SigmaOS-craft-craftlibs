@@ -1,36 +1,21 @@
 #![forbid(unsafe_code)]
-//! sigmaos-craft-craftlibs — registry CLI for SigmaOS craft libraries.
+//! sigmaos-craft-craftlibs — craft shared libraries CLI.
+//!
+//! Subcommands exercise the real library domains:
+//!   asset — register/list/query the asset library
+//!   color — hex/HSL conversion, mixing, contrast
+//!   geom  — evaluate cubic Bézier curves, measure length
 
 use clap::{Parser, Subcommand};
-use sigmaos_craft_craftlibs::{ComponentEntry, ComponentRegistry};
+use sigmaos_craft_craftlibs::asset::{Asset, AssetKind, AssetLibrary};
+use sigmaos_craft_craftlibs::color::Color;
+use sigmaos_craft_craftlibs::geom::{bezier_eval, bezier_length, Point};
 use std::process::exit;
-
-const ENTRIES: &[(&str, &str, &[&str])] = &[
-    ("craft-3d", "3D modeling", &["3d", "modeling", "blender"]),
-    ("craft-ani", "Animation", &["animation", "2d"]),
-    ("craft-art", "Digital art", &["art", "paint"]),
-    ("craft-cad", "CAD", &["cad", "engineering"]),
-    ("craft-deck", "Presentations", &["slides", "deck"]),
-    ("craft-design", "Graphic design", &["design", "layout"]),
-    ("craft-effect", "Video effects", &["video", "effects"]),
-    ("craft-fig", "Diagrams", &["diagram", "flowchart"]),
-    ("craft-film", "Filmmaking", &["video", "film"]),
-    ("craft-font", "Typography", &["fonts", "type"]),
-    ("craft-grid", "Spreadsheets", &["grid", "spreadsheet"]),
-    ("craft-light", "Photo editing", &["photo", "raw"]),
-    ("craft-pdf", "PDF tools", &["pdf", "documents"]),
-    ("craft-photo", "Photography", &["photo", "raw"]),
-    ("craft-print", "Print layout", &["print", "layout"]),
-    ("craft-sound", "Audio production", &["audio", "music"]),
-    ("craft-vector", "Vector graphics", &["vector", "svg"]),
-    ("craft-voice", "Voice/audio", &["audio", "voice"]),
-    ("craft-word", "Word processing", &["documents", "writing"]),
-];
 
 #[derive(Parser)]
 #[command(
     name = "sigmaos-craft-craftlibs",
-    about = "Craft shared media and geometry libraries for SigmaOS"
+    about = "Craft shared asset, color, and geometry libraries for SigmaOS"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -39,50 +24,230 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
-    /// List registered craft components
-    List,
-    /// Show registry status
-    Status,
-    /// Show details for one component
-    Info { id: String },
+    /// Asset library operations
+    Asset {
+        #[command(subcommand)]
+        cmd: AssetCmd,
+    },
+    /// Color operations
+    Color {
+        #[command(subcommand)]
+        cmd: ColorCmd,
+    },
+    /// Geometry operations
+    Geom {
+        #[command(subcommand)]
+        cmd: GeomCmd,
+    },
 }
 
-fn registry() -> ComponentRegistry {
-    let mut reg = ComponentRegistry::new();
-    for (id, label, tags) in ENTRIES {
-        if let Ok(mut e) = ComponentEntry::new(id, label) {
-            for t in *tags {
-                e.add_tag(t);
+#[derive(Subcommand)]
+enum AssetCmd {
+    /// Add an asset: id hash kind path bytes [tags...]
+    Add {
+        id: String,
+        hash: String,
+        kind: String,
+        path: String,
+        #[arg(long, default_value_t = 0)]
+        byte_len: u64,
+        #[arg(last = true)]
+        tags: Vec<String>,
+    },
+    /// List registered assets
+    List,
+    /// Find assets by tag
+    Tag { tag: String },
+    /// Show duplicate-content groups
+    Dupes,
+}
+
+#[derive(Subcommand)]
+enum ColorCmd {
+    /// Convert #hex to HSL
+    Hsl { hex: String },
+    /// Mix two hex colors at t (0.0-1.0)
+    Mix { a: String, b: String, t: f32 },
+    /// WCAG contrast ratio between two hex colors
+    Contrast { a: String, b: String },
+}
+
+#[derive(Subcommand)]
+enum GeomCmd {
+    /// Evaluate cubic Bézier at t: x0 y0 x1 y1 x2 y2 x3 y3 t
+    Bezier {
+        x0: f64,
+        y0: f64,
+        x1: f64,
+        y1: f64,
+        x2: f64,
+        y2: f64,
+        x3: f64,
+        y3: f64,
+        t: f64,
+    },
+    /// Approximate arc length of a cubic Bézier (same args as bezier)
+    BezierLen {
+        x0: f64,
+        y0: f64,
+        x1: f64,
+        y1: f64,
+        x2: f64,
+        y2: f64,
+        x3: f64,
+        y3: f64,
+        #[arg(long, default_value_t = 64)]
+        samples: usize,
+    },
+}
+
+fn store_path() -> std::path::PathBuf {
+    let base = std::env::var_os("XDG_STATE_HOME")
+        .map(std::path::PathBuf::from)
+        .or_else(|| {
+            std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".local/state"))
+        })
+        .unwrap_or_else(|| std::path::PathBuf::from("/tmp"));
+    base.join("sigmaos/craftlibs/assets.json")
+}
+
+fn asset_cmd(cmd: AssetCmd) -> Result<(), String> {
+    let path = store_path();
+    let mut lib = AssetLibrary::load(&path).map_err(|e| e.to_string())?;
+    match cmd {
+        AssetCmd::Add {
+            id,
+            hash,
+            kind,
+            path: asset_path,
+            tags,
+            byte_len,
+        } => {
+            let kind = AssetKind::parse(&kind).ok_or_else(|| format!("unknown kind: {kind}"))?;
+            lib.register(Asset {
+                id: id.clone(),
+                hash,
+                kind,
+                path: asset_path,
+                tags,
+                byte_len,
+            })
+            .map_err(|e| e.to_string())?;
+            lib.save(&path).map_err(|e| e.to_string())?;
+            println!("registered {id} ({} assets total)", lib.len());
+        }
+        AssetCmd::List => {
+            for a in lib.all() {
+                println!(
+                    "{:<20} {:<9} {} [{}]",
+                    a.id,
+                    format!("{:?}", a.kind),
+                    a.path,
+                    a.tags.join(",")
+                );
             }
-            let _ = reg.register(e);
+            println!("-- {} assets", lib.len());
+        }
+        AssetCmd::Tag { tag } => {
+            for a in lib.by_tag(&tag) {
+                println!("{} {}", a.id, a.path);
+            }
+        }
+        AssetCmd::Dupes => {
+            let mut seen = std::collections::BTreeSet::new();
+            for a in lib.all() {
+                if !seen.insert(a.hash.clone()) {
+                    continue;
+                }
+                let group = lib.duplicates(&a.hash);
+                if group.len() > 1 {
+                    println!("{}: {}", a.hash, group.join(", "));
+                }
+            }
         }
     }
-    reg
+    Ok(())
 }
 
 fn main() {
     let cli = Cli::parse();
-    let reg = registry();
-    match cli.cmd {
-        Commands::List => {
-            for (id, label, _) in ENTRIES {
-                println!("  {id:16} {label}");
+    let result = match cli.cmd {
+        Commands::Asset { cmd } => asset_cmd(cmd),
+        Commands::Color { cmd } => match cmd {
+            ColorCmd::Hsl { hex } => Color::from_hex(&hex)
+                .map(|c| {
+                    let h = c.to_hsl();
+                    println!("{} -> h={:.1} s={:.1} l={:.1}", c.to_hex(), h.h, h.s, h.l)
+                })
+                .map_err(|e| e.to_string()),
+            ColorCmd::Mix { a, b, t } => {
+                let (ca, cb) = (Color::from_hex(&a), Color::from_hex(&b));
+                match (ca, cb) {
+                    (Ok(ca), Ok(cb)) => {
+                        println!("{}", ca.mix(&cb, t).to_hex());
+                        Ok(())
+                    }
+                    (Err(e), _) | (_, Err(e)) => Err(e.to_string()),
+                }
             }
-        }
-        Commands::Status => println!(
-            "sigmaos-craft-craftlibs: {} components, {} registered",
-            ENTRIES.len(),
-            ENTRIES.len()
-        ),
-        Commands::Info { id } => match reg.get(&id) {
-            Ok(e) => println!(
-                "{} — {} (status: {:?}, tags: {:?})",
-                e.id, e.label, e.status, e.tags
-            ),
-            Err(e) => {
-                eprintln!("sigmaos-craft-craftlibs: {e}");
-                exit(1);
+            ColorCmd::Contrast { a, b } => {
+                let (ca, cb) = (Color::from_hex(&a), Color::from_hex(&b));
+                match (ca, cb) {
+                    (Ok(ca), Ok(cb)) => {
+                        println!("{:.2}:1", ca.contrast_ratio(&cb));
+                        Ok(())
+                    }
+                    (Err(e), _) | (_, Err(e)) => Err(e.to_string()),
+                }
             }
         },
+        Commands::Geom { cmd } => match cmd {
+            GeomCmd::Bezier {
+                x0,
+                y0,
+                x1,
+                y1,
+                x2,
+                y2,
+                x3,
+                y3,
+                t,
+            } => {
+                let p = bezier_eval(
+                    Point::new(x0, y0),
+                    Point::new(x1, y1),
+                    Point::new(x2, y2),
+                    Point::new(x3, y3),
+                    t,
+                );
+                println!("{:.4},{:.4}", p.x, p.y);
+                Ok(())
+            }
+            GeomCmd::BezierLen {
+                x0,
+                y0,
+                x1,
+                y1,
+                x2,
+                y2,
+                x3,
+                y3,
+                samples,
+            } => {
+                let len = bezier_length(
+                    Point::new(x0, y0),
+                    Point::new(x1, y1),
+                    Point::new(x2, y2),
+                    Point::new(x3, y3),
+                    samples,
+                );
+                println!("{len:.4}");
+                Ok(())
+            }
+        },
+    };
+    if let Err(e) = result {
+        eprintln!("sigmaos-craft-craftlibs: {e}");
+        exit(1);
     }
 }
