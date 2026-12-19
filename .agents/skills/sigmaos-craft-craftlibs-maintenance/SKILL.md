@@ -1,6 +1,6 @@
 ---
 name: sigmaos-craft-craftlibs-maintenance
-description: Maintain SigmaOS-craft-craftlibs (system): Craft shared media and geometry libraries for SigmaOS
+description: "Maintain SigmaOS-craft-craftlibs (system): Craft shared media and geometry libraries for SigmaOS"
 ---
 
 # SigmaOS-craft-craftlibs Maintenance & Parity Skill
