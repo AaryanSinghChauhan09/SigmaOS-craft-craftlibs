@@ -27,8 +27,8 @@ GPL-3.0-or-later
 
 Related SigmaOS **craft** repositories:
 
-- [SigmaOS-craft-3d](../SigmaOS-craft-3d/README.md) — Craft 3D modeling and scene studio for SigmaOS
-- [SigmaOS-craft-ani](../SigmaOS-craft-ani/README.md) — Craft 2D/3D animation studio for SigmaOS
-- [SigmaOS-craft-art](../SigmaOS-craft-art/README.md) — Craft digital painting and illustration studio for SigmaOS
-- [SigmaOS-craft-cad](../SigmaOS-craft-cad/README.md) — Craft CAD drafting and engineering studio for SigmaOS
-- [SigmaOS-craft-deck](../SigmaOS-craft-deck/README.md) — Craft presentation deck builder for SigmaOS
+- [SigmaOS-craft-3d](https://github.com/AaryanSinghChauhan09/SigmaOS-craft-3d) — Craft 3D modeling and scene studio for SigmaOS
+- [SigmaOS-craft-ani](https://github.com/AaryanSinghChauhan09/SigmaOS-craft-ani) — Craft 2D/3D animation studio for SigmaOS
+- [SigmaOS-craft-art](https://github.com/AaryanSinghChauhan09/SigmaOS-craft-art) — Craft digital painting and illustration studio for SigmaOS
+- [SigmaOS-craft-cad](https://github.com/AaryanSinghChauhan09/SigmaOS-craft-cad) — Craft CAD drafting and engineering studio for SigmaOS
+- [SigmaOS-craft-deck](https://github.com/AaryanSinghChauhan09/SigmaOS-craft-deck) — Craft presentation deck builder for SigmaOS
