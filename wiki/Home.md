@@ -4,7 +4,7 @@ Craft shared media and geometry libraries for SigmaOS
 
 ## Overview
 
-`SigmaOS-craft-craftlibs` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-craft-craftlibs` — Craft shared media and geometry libraries for SigmaOS. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, tested code, and SigmaOS identity only.
 
