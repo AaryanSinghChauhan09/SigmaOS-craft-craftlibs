@@ -9,3 +9,6 @@ status = "suite-constituent"
 into = "SigmaOS-craft-core"
 date = "2026-12-04"
 note = "Craft suite constituent: shared asset library, color math, and geometry utilities live in this repo; SigmaOS-craft-core provides the shared project manifest/format-plugin registry. Not archived."
+
+[maturity]
+status = "implemented"
