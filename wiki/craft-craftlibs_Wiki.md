@@ -6,7 +6,7 @@ Craft shared media and geometry libraries for SigmaOS
 
 SigmaOS-craft-craftlibs is a SigmaOS component. **Category:** craft
 
-**Provides:** (none declared)
+**Provides:** `sigmaos-craft-craftlibs`
 
 **Depends on:** (none)
 

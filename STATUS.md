@@ -19,7 +19,7 @@
 
 ## 2. Connection Status (SigmaOS Fleet Interconnectivity)
 
-- **Provides:** None declared
+- **Provides:** sigmaos-craft-craftlibs
 - **Consolidation / Suite Status:** Consolidated into suite `craft` (`SigmaOS-craft-core`)
 - **Fleet Control Plane (`SigmaOS`):** `tools-sigmaos.sh` Present · `AGENTS.md` Present · `COMPONENTS.toml` Registered
 - **GitHub Wiki Staging (`wiki/`):** Present & Clean
