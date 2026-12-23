@@ -1,9 +1,9 @@
 # SigmaOS-craft-craftlibs
 
 - **Description:** Craft shared media and geometry libraries for SigmaOS
-- **Language:** Rust · **Maturity:** implemented
+- **Language:** Rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 5 source file(s), ~1103 non-empty LOC
-- **Tests:** none detected
+- **Tests:** inline/unit tests detected
 - **Provides:** `sigmaos-craft-craftlibs`
 
 ## Status
