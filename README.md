@@ -4,6 +4,7 @@
 - **Language:** Rust · **Maturity:** implemented
 - **Implementation:** Rust crate — 5 source file(s), ~1103 non-empty LOC
 - **Tests:** none detected
+- **Provides:** `sigmaos-craft-craftlibs`
 
 ## Status
 
