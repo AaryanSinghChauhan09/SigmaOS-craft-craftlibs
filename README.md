@@ -1,7 +1,7 @@
 # SigmaOS-craft-craftlibs
 
 - **Description:** Craft shared media and geometry libraries for SigmaOS
-- **Language:** Rust · **Maturity:** Implemented
+- **Language:** rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 5 source file(s), ~1103 non-empty LOC
 - **Tests:** inline/unit tests detected
 - **Provides:** `sigmaos-craft-craftlibs`
@@ -11,6 +11,10 @@
 **suite-constituent** — consolidated into `SigmaOS-craft-core`
 
 Craft suite constituent: shared asset library, color math, and geometry utilities live in this repo; SigmaOS-craft-core provides the shared project manifest/format-plugin registry. Not archived.
+
+## Test evidence
+
+GitHub Actions CI workflow present (.github/workflows)
 
 ## Quick start
 
