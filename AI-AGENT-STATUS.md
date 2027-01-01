@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-craft-craftlibs
 - **Description:** Craft shared media and geometry libraries for SigmaOS
-- **Implementation:** Rust — 5 source file(s), ~1103 LOC + 1 shell script(s), ~79 LOC
+- **Implementation:** Rust — 5 source file(s), ~1103 LOC + 1 shell script(s), ~78 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** no `tests/` dir · **CI workflows:** 1
-- **Last commit:** chore(cargo): add repository URL to package metadata (2026-12-23)
+- **Last commit:** docs(wiki): add _Sidebar.md navigation generated from wiki pages (2027-01-01)
 - **Working tree:** clean
 
 ## Connection status
